@@ -80,7 +80,7 @@
     rustc
 
     # :> Interpreters
-    python314
+    python315
 
     # :> Writing & Presenting
     typst
