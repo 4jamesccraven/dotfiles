@@ -27,7 +27,7 @@ display manager I use like so:
 ## Other traits
 Many of these are implicitly added with certain hierarchical traits. For
 instance, all of my host targets have access to [my neovim
-config](./modules/traits/neovim.nix), as it is part of the `any` trait.
+config](../modules/traits/neovim.nix), as it is part of the `any` trait.
 
 The traits:
 - gaming
