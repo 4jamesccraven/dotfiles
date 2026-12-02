@@ -141,8 +141,8 @@ info:
 nvim $action:
     #!/usr/bin/env bash
     case "$action" in
-        update) nvim -c "PackUpdate" ;;
-        sync) nvim -c "PackSync" -c ":q" ;;
+        update) nvim -c "YapUpdate" ;;
+        sync) nvim -c "YapSync" -c ":q" ;;
         *) echo "invalid nvim action. this shouldn't happen" 2>&1; exit 1 ;;
     esac
 

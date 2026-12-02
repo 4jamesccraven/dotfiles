@@ -15,51 +15,68 @@
 --
 -- You should have received a copy of the GNU General Public License
 -- along with this program.  If not, see <http://www.gnu.org/licenses/>.
---
--- # INSTALLATION
--- Place this file in your config at `$XDG_CONFIG_HOME/$NVIM_APPNAME/lua/yap.lua`,
--- and call `require 'yap'.setup()` in your `init.lua`.
---
--- To install a plugin, create a file under `lua/plugins` that returns a `Plug`
--- table (see docs below).
---
--- # QUICK START
--- First run this series of commands:
--- ```bash
--- $ cd ~/.config/nvim/lua/
--- $ curl -O https://raw.githubusercontent.com/4jamesccraven/dotfiles/refs/heads/main/modules/dots/neovim/lua/yap.lua
--- $ echo "require 'yap'.setup()" >> ../init.lua
--- $ mkdir plugins
--- ```
--- Then, add lua files under plugins. For example, to install barbar with config,
--- place this in `lua/plugins/barbar.lua`:
--- ```lua
--- return {
---     owner = 'romgrk',
---     repo = 'barbar.nvim',
---     immediate = true,
---     deps = {
---         { owner = 'nvim-tree', repo = 'nvim-web-devicons' },
---     },
---     config = function()
---         local map = require 'config.map'
---         map('n', '<S-Tab>', ':BufferNext<CR>')
---         map('n', '<S-w>', ':BufferClose<CR>')
---     end
--- }
--- ```
--- # Updating Plugins
--- yap exposes two user commands:
--- - `:PackUpdate`: updates currently installed plugins using `vim.pack`
--- - `:PackSync`: also updates plugins, but doesn't change the lockfile. Useful
---     for multi-system configs.
+
+---@brief
+--- ## INSTALLATION
+--- Place this file in your config at `$XDG_CONFIG_HOME/$NVIM_APPNAME/lua/yap.lua`,
+--- and call `require 'yap'.setup()` in your `init.lua`. To install a plugin, create
+--- a file under `lua/plugins` that returns a yap.Plug table (see: TERMINOLOGY).
+---
+--- ## QUICK START
+--- First run this series of commands:
+--- ```bash
+--- $ cd ~/.config/nvim/lua/
+--- $ curl -O https://raw.githubusercontent.com/4jamesccraven/dotfiles/refs/heads/main/modules/dots/neovim/lua/yap.lua
+--- $ echo "require 'yap'.setup()" >> ../init.lua
+--- $ mkdir plugins
+--- ```
+--- Then, add lua files under plugins. For example, to install barbar with config,
+--- place this in `lua/plugins/barbar.lua`:
+--- ```lua
+--- return {
+---     owner = 'romgrk',
+---     repo = 'barbar.nvim',
+---     immediate = true,
+---     deps = {
+---         { owner = 'nvim-tree', repo = 'nvim-web-devicons' },
+---     },
+---     config = function()
+---         vim.keymap.set('n', '<S-tab>', ':buffernext<cr>', { noremap = true, silent = true })
+---         vim.keymap.set('n', '<S-w>', ':BufferClose<CR>', { noremap = true, silent = true })
+---     end
+--- }
+--- ```
+---
+--- ## UPDATING PLUGINS
+--- yap exposes two user commands:
+--- - `:YapUpdate`: updates currently installed plugins using `vim.pack`
+--- - `:YapSync`: also updates plugins, but doesn't change the lockfile. Useful
+---     for multi-system configs.
+---
+--- ## TERMINOLOGY
+--- - spec: The ID that describes where a plugin comes from. This is usually something like "johndoe/my-thing.nvim"
+--- - plug: The YAP plugin configuration. see PLUGIN SPECIFICATION
 local M = {}
 
+-- PLUGIN SPECIFICATION
+---@class yap.Plug
+---@field owner string        The owner of the git repo.
+---@field repo string         The name of the git repo.
+---@field site? string        The site that contains the git repo; must end with '/'.
+---                               (default: https://github.com/)
+---@field deps? yap.Plug[]    A list of plugins that are dependencies of this one.
+---                               Deps can only contain {owner, repo, site?}.
+---@field config? fun(): nil  Function that configures the plugin.
+---@field immediate? boolean  Start the plugin immediately (default false).
+---@field disabled? boolean   Do not install or configure the plugin. (default false).
+
+---------------------------------------------------------------
 -- USER COMMANDS
+---------------------------------------------------------------
 local function init_user_commands()
     -- Setup user commands for convenience.
     -- Fetch new packages.
-    vim.api.nvim_create_user_command('PackUpdate', function(opts)
+    vim.api.nvim_create_user_command('YapUpdate', function(opts)
         local packages = vim.split(opts.args, '%s+')
 
         if #packages == 1 and packages[1] == "" then
@@ -84,42 +101,85 @@ local function init_user_commands()
     })
 
     -- Sync to the lockfile.
-    vim.api.nvim_create_user_command('PackSync', function()
+    vim.api.nvim_create_user_command('YapSync', function()
         vim.pack.update(nil, { target = 'lockfile', force = true, })
     end, {})
 end
 
+---------------------------------------------------------------
 -- LIB
--- PLUGIN SPECIFICATION DOCS
----@class Plug
----@field owner string        The owner of the git repo (username)
----@field repo string         The name of the git repo
----@field immediate? boolean  Whether a plugin should be started immediately (default false).
----@field site? string        The site that contains the git repo (default github).
----@field config? fun(): nil  Configuration that should run to configure the plugin.
----@field deps? Plug[]        A list of plugins that are dependencies of this one.
+---------------------------------------------------------------
+
+---Show the plugin's ID/spec. If `show_site` is true, display the site as well.
+---@param plug yap.Plug
+---@param show_site boolean?
+---@return string
+local function plugin_spec(plug, show_site)
+    local site = plug.site or 'https://github.com/'
+    local id = plug.owner .. '/' .. plug.repo
+
+    if show_site then return site .. id end
+    return id
+end
 
 ---Validates a plugin.
----@param plug Plug A plugin configuration.
+---@param plug yap.Plug A plugin configuration.
 local function validate_plugin(plug)
+    -- Ensure the plugin is a table.
     vim.validate('plug', plug, 'table')
 
+    -- Plugin Identification
     vim.validate('owner', plug.owner, 'string')
     vim.validate('repo', plug.repo, 'string')
-    vim.validate('immediate', plug.immediate, 'boolean', true)
     vim.validate('site', plug.site, 'string', true)
+    if plug.site ~= nil then
+        vim.validate('site', plug.site, function(value)
+            return value:sub(-1) == '/',
+                plugin_spec(plug, false)
+                .. ': site name must end in "/"'
+        end)
+    end
+
+    -- Config and toggles.
     vim.validate('config', plug.config, 'function', true)
+    vim.validate('immediate', plug.immediate, 'boolean', true)
+    vim.validate('disabled', plug.disabled, 'boolean', true)
+
+    -- Dependencies can only have a subset of yap attributes (e.g., they can't have config).
     vim.validate('deps', plug.deps, 'table', true)
+    if not plug.deps then return end
+    for _, dep in ipairs(plug.deps) do
+        vim.validate('dependency', dep, function(value)
+            local permitted_attrs = {
+                owner = true,
+                repo  = true,
+                site  = true,
+            }
+
+            for key in pairs(value) do
+                if not permitted_attrs[key] then
+                    return false,
+                        plugin_spec(plug, false)
+                        .. 'key "' .. key .. '" not permitted in plugin dependencies.'
+                end
+            end
+
+            return true
+        end, true)
+    end
 end
 
 ---Collects plugin configurations from a provided directory.
 ---@param dir string The directory with the config files.
----@return Plug[]
+---@return yap.Plug[], boolean
 local function collect_plugs(dir)
     local scan = vim.uv.fs_scandir(dir)
-    if not scan then return {} end
+    if not scan then
+        return {}, false
+    end
 
     local plugs = {}
+    local success = true
 
     while true do
         local name, _ = vim.uv.fs_scandir_next(scan)
@@ -130,54 +190,85 @@ local function collect_plugs(dir)
 
             if stat and stat.type == 'file' then
                 local module = 'plugins.' .. name:gsub("%.lua$", '')
-                local ok, conf = pcall(require, module)
+                local ok, yap_plugin = pcall(require, module)
                 if not ok then
                     vim.notify(
-                        'failed to load plugin config: ' .. module .. '\n' .. conf,
+                        'failed to load plugin config: '
+                        .. module
+                        .. '\n'
+                        .. yap_plugin,
                         vim.log.levels.ERROR
                     )
+                    success = false
                 end
-                if ok and conf ~= nil then
-                    table.insert(plugs, conf)
+                if ok and yap_plugin ~= nil then
+                    table.insert(plugs, yap_plugin)
                 end
             end
         end
     end
 
-    return plugs
+    return plugs, success
 end
 
----Accumulates unique plugin specs into a list. Also ensures that plugins are valid.
----@param plug Plug A plugin configuration
----@param acc string[] An accumulator that contains the final list of specs.
----@param seen table<string, true> A set of already seen specs.
+---Accumulates unique plugin specs into a set, recursively adding dependencies.
+---@param plug yap.Plug            A plugin configuration
+---@param acc table<string, true>  The set of specs to install
 ---@return nil
-local function collect_specs(plug, acc, seen)
+local function accumulate_specs(plug, acc)
     validate_plugin(plug)
+    -- Skip disabled plugins
+    if plug.disabled then return end
 
-    local id = plug.owner .. '/' .. plug.repo
-    if seen[id] then return end
-    seen[id] = true
-
-    table.insert(acc, (plug.site or 'https://github.com/') .. id)
-
-    if plug.deps then
+    -- Add this plugin spec to the accumulator
+    acc[plugin_spec(plug, true)] = true
+    if plug.deps then -- recurse.
         for _, dep in ipairs(plug.deps) do
-            collect_specs(dep, acc, seen)
+            accumulate_specs(dep, acc)
         end
     end
 end
 
+---Collect all unique specs from a list of yap plugins. The resultant list is sorted.
+---@param plugs yap.Plug[]
+---@return string[]
+local function get_specs(plugs)
+    -- Collect unique plugin specs for `vim.pack.add`.
+    ---@type table<string, boolean>
+    local acc = {}
+    vim.iter(plugs):each(function(plug)
+        accumulate_specs(plug, acc)
+    end)
+
+    -- Convert the accumulator to a list of specs and sort
+    local specs = vim.iter(acc)
+        :map(function(k, _) return k end)
+        :totable()
+    table.sort(specs)
+
+    return specs
+end
+
 ---Runs configurations if something about them is true.
----@param plugs Plug[] A list of configurations to filter and potentially run.
----@param predicate fun(p: Plug): boolean A function that determins if a plugin's config should run.
-local function run_configs_if(plugs, predicate)
+---@param plugs yap.Plug[] A list of configurations to filter and potentially run.
+---@param predicate fun(p: yap.Plug): boolean A function that determins if a plugin's config should run.
+local function configure_if(plugs, predicate)
     for _, plug in ipairs(plugs) do
-        if plug.config ~= nil and predicate(plug) then
-            local ok, conf = pcall(plug.config)
+        -- Only enabled plugins that match the predicate and
+        -- possess a configuration function should be configured
+        local should_run =
+            not plug.disabled
+            and plug.config ~= nil
+            and predicate(plug)
+
+        if should_run then
+            local ok, config_result = pcall(plug.config)
             if not ok then
                 vim.notify(
-                    'failed to load plugin: ' .. plug.owner .. '/' .. plug.repo .. '\n' .. conf,
+                    'failed to load plugin: '
+                    .. plugin_spec(plug, false)
+                    .. '\n'
+                    .. config_result,
                     vim.log.levels.ERROR
                 )
             end
@@ -190,12 +281,7 @@ function M.setup()
     init_user_commands()
 
     -- Collect user configuration.
-    local plugs = collect_plugs(vim.fn.stdpath('config') .. '/lua/plugins')
-    ---@type string[]
-    local specs = {}
-    ---@type table<string, true>
-    local seen = {}
-
+    local plugs, success = collect_plugs(vim.fn.stdpath('config') .. '/lua/plugins')
     if plugs ~= nil then
         -- Sort the list of plugins so that loading is deterministic
         table.sort(plugs, function(a, b)
@@ -203,33 +289,30 @@ function M.setup()
         end)
 
         -- Ensure that all plugins are installed
-        for _, plug in ipairs(plugs) do
-            collect_specs(plug, specs, seen)
-        end
+        local specs = get_specs(plugs)
         vim.pack.add(specs)
 
-        -- Run plugins marked for immediate execution.
-        run_configs_if(plugs, function(p) return p.immediate end)
+        -- Configure plugins marked for immediate execution.
+        configure_if(plugs, function(p) return p.immediate end)
 
         -- Wait until neovim has started to load the rest.
         vim.api.nvim_create_autocmd("VimEnter", {
             callback = function()
-                run_configs_if(plugs, function(p)
-                    return not p.immediate
-                end)
+                configure_if(plugs, function(p) return not p.immediate end)
             end
         })
     end
 
-    -- Remove unused plugins (i.e., ones that have had their configuration deleted
-    -- since the previous startup).
-    local unused = vim.iter(vim.pack.get())
-        :filter(function(x) return not x.active end)
-        :map(function(x) return x.spec.name end)
-        :totable()
+    -- Remove unused plugins.
+    if success then -- Skip if not all plugins were successfully loaded.
+        local unused = vim.iter(vim.pack.get())
+            :filter(function(x) return not x.active end)
+            :map(function(x) return x.spec.name end)
+            :totable()
 
-    if not vim.tbl_isempty(unused) then
-        vim.pack.del(unused)
+        if not vim.tbl_isempty(unused) then
+            vim.pack.del(unused)
+        end
     end
 end
 
