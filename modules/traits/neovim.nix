@@ -23,6 +23,7 @@
       nixd
       nixfmt
       pyright
+      ruff
       rust-analyzer
       rustfmt
       tinymist
