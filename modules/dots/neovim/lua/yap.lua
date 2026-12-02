@@ -173,6 +173,11 @@ end
 ---@param dir string The directory with the config files.
 ---@return yap.Plug[], boolean
 local function collect_plugs(dir)
+    local dir_stat = vim.uv.fs_stat(dir)
+    if not dir_stat then
+        return {}, true
+    end
+
     local scan = vim.uv.fs_scandir(dir)
     if not scan then
         return {}, false
