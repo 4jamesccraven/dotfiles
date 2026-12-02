@@ -15,7 +15,7 @@
 --- First run this series of commands:
 --- ```bash
 --- $ cd ~/.config/nvim/lua/
---- $ curl -O https://raw.githubusercontent.com/4jamesccraven/dotfiles/refs/heads/main/modules/dots/neovim/lua/yap.lua
+--- $ curl -O https://raw.githubusercontent.com/4jamesccraven/yap/main/yap.lua
 --- $ echo "require 'yap'.setup()" >> ../init.lua
 --- $ mkdir plugins
 --- ```
@@ -62,8 +62,8 @@ local M = {}
 ---------------------------------------------------------------
 -- USER COMMANDS
 ---------------------------------------------------------------
+---Configures two user commands: `YapUpdate` and `YapSync`
 local function init_user_commands()
-    -- Setup user commands for convenience.
     -- Fetch new packages.
     vim.api.nvim_create_user_command('YapUpdate', function(opts)
         local packages = vim.split(opts.args, '%s+')
