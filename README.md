@@ -89,16 +89,23 @@ they're for me, but the library itself can be found [here](./lib/default.nix).
 As for the custom options, some are [here](./modules/constants) and the
 rest are spread about my traits.
 
-Do note that the lib, like the rest of this flake is licensed `GPL-3.0-or-later`.
-If you want to use it (and your config is publicly available), it must _also_
-be licensed this way. (See also: [full license text](./LICENSE))
-
 ### Style Guide
 In addition to a [treefmt config](./overlay/formatter.nix), I use a specific
 format for comments to help make the purpose of a file clear, and to give it a
 clearer visual hierarchy in a standardised way.
 
 [Style Documentation](./docs/style.md)
+
+### Licensing
+This repository is licensed under `GPL-3.0-or-later`, as specified
+[here](./LICENSE).
+
+The sole exception is [YAP](./modules/dots/neovim/lua/yap.lua), which is
+dual-licensed under `GPL-3.0-or-later OR MIT`. You may choose either license
+when using YAP. This alternative license applies only to `yap.lua`; it does
+not apply to the surrounding Neovim configuration or any other file in this
+repository. The MIT license text is provided alongside YAP in
+[LICENSE-MIT](./modules/dots/neovim/lua/LICENSE-MIT).
 
 #### LLM Disclosure
 This repo is **not** vibe-coded. Every line, every character was manually
