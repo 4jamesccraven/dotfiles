@@ -94,6 +94,21 @@
 
         # ---[ Shell Functions ]---
         siteFunctions = {
+          ssh-await = /* bash */ ''
+            if [[ "$#" -eq 0 ]]; then
+                echo "usage: ssh-await <HOSTNAME>"
+                return 2
+            fi
+            local -a ssh_cmd=(ssh)
+            if [[ -n ''${KITTY_WINDOW_ID:-} ]]; then
+                ssh_cmd=(kitten ssh)
+            fi
+
+            until "''${ssh_cmd[@]}" -o ConnectTimeout=1 "$1"; do
+                sleep 0.1
+            done
+          '';
+
           tldr =
             let
               tealdeer = "${lib.getExe pkgs.tealdeer}";
