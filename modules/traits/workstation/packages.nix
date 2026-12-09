@@ -34,6 +34,7 @@
     hunspellDicts.es_ES
     libreoffice-qt
     qalculate-gtk
+    inkscape
 
     # :> Music
     ardour
