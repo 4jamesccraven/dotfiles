@@ -185,6 +185,28 @@ return {
                 i(0),
             }),
 
+            snip({
+                trig = '!!pkgs',
+                snippetType = 'autosnippet',
+            }, {
+                t({
+                    'builtins.attrValues {',
+                    '  inherit ('
+                }),
+                i(1, 'pkgs'),
+                t({
+                    ')',
+                    '    '
+                }),
+                i(2),
+                t({
+                    '',
+                    '    ;',
+                    '};'
+                }),
+                i(0)
+            }),
+
             -- List using `with pkgs;`
             snip({
                 trig = 'w]',
