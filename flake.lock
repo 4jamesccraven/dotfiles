@@ -61,11 +61,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1779390445,
-        "narHash": "sha256-JlxlAhp5BubnypualmAKJqqz53rv2U4fAgWk957mTqI=",
+        "lastModified": 1797590475,
+        "narHash": "sha256-BRFX6/38H/ATS6jzka9XfdUoWf2duEmh0MoPOVu9rR4=",
         "owner": "4jamesccraven",
         "repo": "mkdev",
-        "rev": "7cd441144fc363438c016f5fcdab070680c416f3",
+        "rev": "3d4411d4019f059ced4a7fe72bc52170487bebad",
         "type": "github"
       },
       "original": {
