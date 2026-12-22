@@ -44,11 +44,11 @@ sync: validate pull build (nvim "sync")
 adopt: sync clean
 
 # Clean unused store paths
-[arg('gcroots', long='gc-roots', value='true', help='Clean out old direnv stuff.')]
+[arg('direnv', long='direnv', value='true', help='Clean out old direnv stuff.')]
 [arg('help', long='help', short='h', value='true', help='Show this message and exit.')]
 [arg('optimise', long='no-optimise', value='false', help='Optimise the Nix store after cleaning.')]
 [group('System State')]
-clean optimise='true' gcroots='false' help='false': validate && build
+clean optimise='true' direnv='false' help='false': validate && build
     #!/usr/bin/env bash
     if [[ "{{ help }}" == "true" ]]; then
         just --usage clean
@@ -57,7 +57,7 @@ clean optimise='true' gcroots='false' help='false': validate && build
 
     nh clean all \
         {{ if optimise == "true" { "--optimise" } else { "" } }} \
-        {{ if gcroots == "true" { "" } else { "--no-gcroots" } }}
+        {{ if direnv == "true" { "" } else { "--no-direnv" } }}
 
 # Update the system
 [group('System State')]
