@@ -35,7 +35,6 @@
   services.gnome.gnome-keyring.enable = true;
   environment.systemPackages = with pkgs; [
     makemkv
-    llama-cpp-cuda
   ];
 
   # ---[ Hardware ] ---

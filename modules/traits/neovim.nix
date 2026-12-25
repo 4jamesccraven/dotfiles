@@ -20,7 +20,7 @@
       bash-language-server
       clang-tools
       lua-language-server
-      nixd
+      # nixd -- build failure, I'm not postponing my update over this
       nixfmt
       pyright
       ruff
