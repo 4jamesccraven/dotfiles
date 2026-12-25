@@ -24,6 +24,7 @@
       type = "github";
       owner = "4jamesccraven";
       repo = "mkdev";
+      ref = "stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ns = {

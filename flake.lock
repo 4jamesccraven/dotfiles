@@ -61,15 +61,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797590475,
-        "narHash": "sha256-BRFX6/38H/ATS6jzka9XfdUoWf2duEmh0MoPOVu9rR4=",
+        "lastModified": 1798207168,
+        "narHash": "sha256-0eHlUfbKfHuuRFNviJtLgzAa37mils9y5PxQ8JACa4Q=",
         "owner": "4jamesccraven",
         "repo": "mkdev",
-        "rev": "3d4411d4019f059ced4a7fe72bc52170487bebad",
+        "rev": "c7975bfcfce4f3e60da61eda8c99932735968bb7",
         "type": "github"
       },
       "original": {
         "owner": "4jamesccraven",
+        "ref": "stable",
         "repo": "mkdev",
         "type": "github"
       }
