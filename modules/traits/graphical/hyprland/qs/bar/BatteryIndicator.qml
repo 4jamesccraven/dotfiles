@@ -7,8 +7,9 @@ ShellButton {
     icon: true
     text: BatteryInfo.statusIcon + "\n" + BatteryInfo.capacity + "%"
     textScale: 0.85
-    color: BatteryInfo.charging ? Theme.green
+
+    interactable: false
+    colour: BatteryInfo.charging ? Theme.green
         : BatteryInfo.capacity <= 25 ? Theme.red
         : Theme.text
-    bgColor: Theme.mantle
 }

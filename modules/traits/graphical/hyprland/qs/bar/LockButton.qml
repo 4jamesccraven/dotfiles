@@ -5,7 +5,7 @@ ShellButton {
     icon: true
     text: ""
     textScale: 1
-    color: Theme.surface2
+    colour: Theme.surface2
 
     command: ["hyprlock"]
 }

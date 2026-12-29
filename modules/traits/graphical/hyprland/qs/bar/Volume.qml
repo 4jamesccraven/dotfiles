@@ -10,12 +10,12 @@ ShellButton {
     text: Audio.statusIcon + "\n" + (Audio.muted ? "-" : Audio.volumeStr)
     textScale: 0.85
 
-    color: (Audio.muted || Audio.volume > 1.0) ? Theme.red
+    colour: (Audio.muted || Audio.volume > 1.0) ? Theme.red
         : Theme.text
 
-    onClicked: Audio.toggleMute()
+    onRightClicked: Audio.toggleMute()
     rightClickable: true
-    rightCommand: ["pavucontrol"]
+    command: ["pavucontrol"]
 
     MouseArea {
         anchors.fill: parent

@@ -59,7 +59,7 @@ PopupWrapper {
         anchors.margins: 10
         spacing: 6
 
-        // HEADER
+        // :> Header
         Text {
             width: parent.width
             text: Network.ethernetConnected ? "󰈀  Ethernet"
@@ -72,7 +72,7 @@ PopupWrapper {
             bottomPadding: 4
         }
 
-        // NETWORKS LIST
+        // :> Networks List
         ListView {
             id: networkList
             model: Network.networks
@@ -148,7 +148,7 @@ PopupWrapper {
             }
         }
 
-        // DIVIDER
+        // :> Divider
         Rectangle {
             width: parent.width
             height: 1
@@ -156,7 +156,7 @@ PopupWrapper {
             visible: root.selectedSsid.length > 0
         }
 
-        // PASSWORD INPUT
+        // :> Password Input
         Rectangle {
             width: parent.width
             height: 30
@@ -182,7 +182,7 @@ PopupWrapper {
             }
         }
 
-        // CONNECT BUTTON
+        // :> Connect Button
         Item {
             width: parent.width
             height: 30

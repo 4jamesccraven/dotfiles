@@ -5,18 +5,40 @@ import "../state"
 import "../widgets"
 
 Item {
+    id: root
+
+    // :> Label Text
+    // The button's text
     property alias text: label.text
-    property alias color: label.color
-    property alias bgColor: bg.color
+    // Scales the font size
     property real textScale: 1.2
-    property bool accented: false
+    // Use a nerdfont-compatible font
     property bool icon: false
+    // Use a monospace font
     property bool mono: false
+
+    // :> Colours
+    // The colour of the foreground (label)
+    property alias colour: label.color
+    // The colour of the background.
+    property alias bgColour: bg.color
+    // Whether to highlight the label with Theme.accent
+    property bool accented: false
+
+    // :> Interactivity
+    // Whether the button can be interacted with (determines hover behaviour)
+    property bool interactable: true
+    // Whether right clicks should be accepted
     property bool rightClickable: false
 
+    // Command to run on left click
     property var command: []
+    // Command to run on right click
     property var rightCommand: []
+    // Function to call on left click
     signal clicked()
+    // Function to call on right click
+    signal rightClicked()
 
     implicitWidth: parent.width
     implicitHeight: label.implicitHeight + 10
@@ -25,14 +47,14 @@ Item {
         id: proc
     }
 
-
     Rectangle {
         id: bg
         anchors.fill: parent
         anchors.leftMargin: 5
         anchors.rightMargin: 5
 
-        color: mouseArea.containsMouse ? Theme.crust : Theme.mantle
+        color: (root.interactable && mouseArea.containsMouse)
+            ? Theme.crust : Theme.mantle
         radius: 15
 
         Behavior on color {
@@ -48,9 +70,9 @@ Item {
         font.family: icon ? FontTheme.icon
             : mono ? FontTheme.mono
             : FontTheme.sans
-        font.pixelSize: Qt.application.font.pixelSize * textScale
+        font.pixelSize: Qt.application.font.pixelSize * root.textScale
         color: accented ? Theme.accent
-            : mouseArea.containsMouse ? Theme.accent
+            : (root.interactable && mouseArea.containsMouse) ? Theme.accent
             : Theme.text
 
 
@@ -63,21 +85,32 @@ Item {
         id: mouseArea
         anchors.fill: parent
 
-        acceptedButtons: rightClickable ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
-        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton
+            | (root.rightClickable ? Qt.RightButton : 0)
+        hoverEnabled: root.interactable
         onClicked: (mouse) => {
-            if (mouse.button === Qt.RightButton) {
-                if (parent.rightCommand.length > 0) {
-                    proc.command = parent.rightCommand
-                    proc.startDetached()
-                }
-            } else {
-                parent.clicked()
-                if (parent.command.length > 0) {
-                    proc.command = parent.command
-                    proc.startDetached()
-                }
+            if (!root.interactable) return;
+
+            let cmd = [];
+            let sig = (() => {});
+            switch (mouse.button) {
+                case Qt.LeftButton:
+                    cmd = root.command;
+                    sig = root.clicked;
+                    break;
+                case Qt.RightButton:
+                    cmd = root.rightCommand;
+                    sig = root.rightClicked;
+                    break;
+                default:
+                    return;
             }
+
+            if (cmd.length > 0) {
+                proc.command = cmd;
+                proc.startDetached();
+            }
+            sig();
         }
     }
 }
