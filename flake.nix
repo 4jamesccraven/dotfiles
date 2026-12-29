@@ -3,7 +3,7 @@
 
   inputs = {
     # :> nixpkgs
-    nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
+    nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
     # :> nix-community
     home-manager = {
