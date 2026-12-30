@@ -50,7 +50,7 @@ Hosts
 
 ### Device Namesake
 In my house we've always named our machines after rivers. These are the rivers that
-inspired each host:
+inspired each host (except WSL, which is in fact not a river):
 | Host      | Namesake                                                                                 |
 |-----------|------------------------------------------------------------------------------------------|
 | RioTinto  | [Rio Tinto, Spain](https://en.wikipedia.org/wiki/Rio_Tinto_(river))                      |
