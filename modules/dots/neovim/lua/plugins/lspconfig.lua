@@ -89,6 +89,7 @@ return {
         -- Enable all servers, apply config if provided
         for name, config in pairs(servers) do
             if config ~= true then
+                ---@diagnostic disable-next-line param-type-mismatch
                 vim.lsp.config(name, config)
             end
             vim.lsp.enable(name)
