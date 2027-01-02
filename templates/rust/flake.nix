@@ -1,6 +1,6 @@
 {
   description = "";
-  inputs.nixpkgs.url = "https://nixos.org/channels/nixpkgs-unstable/nixexprs.tar.xz";
+  inputs.nixpkgs.url = "https://nixos.org/channels/nixpkgs-unstable/nixexprs.tar.zst";
 
   outputs =
     { nixpkgs, ... }:
